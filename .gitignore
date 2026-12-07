@@ -1,0 +1,15 @@
+# Ambiente virtual
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Banco local opcional
+# Remova esta linha se quiser versionar biblioteca.db
+biblioteca.db
+
+# Configurações locais
+.env

@@ -1,0 +1,129 @@
+{
+  "info": {
+    "name": "Biblioteca API - Gabriela Yasmin da Conceição Viana",
+    "description": "Coleção de avaliação dos endpoints REST da biblioteca.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:5000" },
+    { "key": "adminRegistrationKey", "value": "" },
+    { "key": "runId", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "userToken", "value": "" },
+    { "key": "authorId", "value": "" },
+    { "key": "bookAuthorId", "value": "" },
+    { "key": "bookId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 - Cadastrar administrador com chave",
+      "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('runId', `${Date.now()}-${Math.floor(Math.random() * 10000)}`);"] } }, { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Administrador cadastrado', () => pm.response.to.have.status(201));"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nome\":\"Admin\",\"email\":\"admin-{{runId}}@example.test\",\"senha\":\"Admin-{{runId}}-pwd\",\"perfil\":\"administrador\",\"chave_admin\":\"{{adminRegistrationKey}}\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/cadastro" }
+    },
+    {
+      "name": "02 - Login administrador e obter JWT",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Login efetuado', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('adminToken', pm.response.json().access_token);"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"admin-{{runId}}@example.test\",\"senha\":\"Admin-{{runId}}-pwd\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/login" }
+    },
+    {
+      "name": "03 - Cadastrar usuário comum",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Usuário cadastrado', () => pm.response.to.have.status(201));", "pm.expect(pm.response.json().perfil).to.eql('usuario');"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nome\":\"Usuário Comum\",\"email\":\"user-{{runId}}@example.test\",\"senha\":\"User-{{runId}}-pwd\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/cadastro" }
+    },
+    {
+      "name": "04 - Login usuário comum",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Login efetuado', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('userToken', pm.response.json().access_token);"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"user-{{runId}}@example.test\",\"senha\":\"User-{{runId}}-pwd\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/login" }
+    },
+    {
+      "name": "05 - Impedir auto cadastro de administrador",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Cadastro administrativo sem chave negado', () => pm.response.to.have.status(403));"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nome\":\"Tentativa\",\"email\":\"fake-{{runId}}@example.test\",\"senha\":\"senha\",\"perfil\":\"administrador\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/cadastro" }
+    },
+    {
+      "name": "06 - Cadastrar autor como administrador",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Autor cadastrado', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('authorId', pm.response.json().id);"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{adminToken}}" }], "body": { "mode": "raw", "raw": "{\"nome\":\"Autor {{runId}}\",\"nacionalidade\":\"Brasil\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/autores" }
+    },
+    {
+      "name": "07 - Consultar todos os autores",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Lista de autores retornada', () => pm.response.to.have.status(200));", "pm.expect(pm.response.json()).to.be.an('array');"] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/autores" }
+    },
+    {
+      "name": "08 - Consultar autor por identificador",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Autor encontrado', () => pm.response.to.have.status(200));", "pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('authorId')));"] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/autores/{{authorId}}" }
+    },
+    {
+      "name": "09 - Atualizar autor",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Autor atualizado', () => pm.response.to.have.status(200));"] } }],
+      "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{adminToken}}" }], "body": { "mode": "raw", "raw": "{\"nome\":\"Autor Atualizado {{runId}}\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/autores/{{authorId}}" }
+    },
+    {
+      "name": "10 - Excluir autor",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Autor excluído', () => pm.response.to.have.status(200));"] } }],
+      "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/autores/{{authorId}}" }
+    },
+    {
+      "name": "11 - Criar autor para livro",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Autor relacionado criado', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('bookAuthorId', pm.response.json().id);"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{adminToken}}" }], "body": { "mode": "raw", "raw": "{\"nome\":\"Autor do Livro {{runId}}\",\"nacionalidade\":\"Brasil\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/autores" }
+    },
+    {
+      "name": "12 - Usuário comum não pode cadastrar livro",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Cadastro negado para usuário comum', () => pm.response.to.have.status(403));"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{userToken}}" }], "body": { "mode": "raw", "raw": "{\"titulo\":\"Negado {{runId}}\",\"autor_id\":{{bookAuthorId}}}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/livros" }
+    },
+    {
+      "name": "13 - Administrador cadastra livro",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Livro cadastrado', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('bookId', pm.response.json().id);"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{adminToken}}" }], "body": { "mode": "raw", "raw": "{\"titulo\":\"Livro {{runId}}\",\"ano\":2024,\"autor_id\":{{bookAuthorId}}}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/livros" }
+    },
+    {
+      "name": "14 - Consultar livros com dados do autor",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Livros retornados', () => pm.response.to.have.status(200));", "const books = pm.response.json();", "pm.expect(books.some((book) => String(book.autor.id) === String(pm.collectionVariables.get('bookAuthorId')))).to.eql(true);"] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/livros" }
+    },
+    {
+      "name": "15 - Consultar livro por identificador",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Livro encontrado', () => pm.response.to.have.status(200));"] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/livros/{{bookId}}" }
+    },
+    {
+      "name": "16 - Atualizar livro",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Livro atualizado', () => pm.response.to.have.status(200));"] } }],
+      "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{adminToken}}" }], "body": { "mode": "raw", "raw": "{\"titulo\":\"Livro Atualizado {{runId}}\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/livros/{{bookId}}" }
+    },
+    {
+      "name": "17 - Excluir livro",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Livro excluído', () => pm.response.to.have.status(200));"] } }],
+      "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/livros/{{bookId}}" }
+    },
+    {
+      "name": "18 - Excluir autor relacionado após livro",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Autor excluído', () => pm.response.to.have.status(200));"] } }],
+      "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/autores/{{bookAuthorId}}" }
+    },
+    {
+      "name": "19 - Consultar autor inexistente",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Autor inexistente retorna 404', () => pm.response.to.have.status(404));"] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/autores/999999" }
+    },
+    {
+      "name": "20 - Consultar livro inexistente",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Livro inexistente retorna 404', () => pm.response.to.have.status(404));"] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/livros/999999" }
+    },
+    {
+      "name": "21 - Perfil sem token",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Perfil sem token retorna 401', () => pm.response.to.have.status(401));"] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/perfil" }
+    },
+    {
+      "name": "22 - Perfil com token válido",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Perfil autenticado retornado', () => pm.response.to.have.status(200));"] } }],
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/perfil" }
+    }
+  ]
+}

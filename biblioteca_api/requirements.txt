@@ -1,0 +1,5 @@
+# Dependências - Desenvolvido por: Gabriela Yasmin da Conceição Viana
+Flask==3.1.2
+Flask-JWT-Extended==4.7.1
+PyJWT==2.10.1
+Werkzeug==3.1.3

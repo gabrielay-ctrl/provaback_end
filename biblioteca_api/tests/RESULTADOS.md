@@ -19,6 +19,15 @@ OK
 
 Os testes cobrem cadastro e login, hash de senha, JWT, perfil comum e administrador, CRUD de autores e livros, JOIN, chave estrangeira, erros HTTP e bloqueio das mutações sem permissão.
 
-## Postman
+## Coleção Postman
 
-A coleção importável está em `biblioteca.postman_collection.json` e contém os cenários obrigatórios da avaliação. A coleção foi validada como JSON; as execuções automatizadas acima foram feitas com `unittest`, não pela interface do Postman. Para cumprir a evidência manual pedida pelo professor, execute a coleção no Postman ou Thunder Client e salve as capturas das respostas na entrega.
+A coleção importável está em `biblioteca.postman_collection.json` e cobre os cenários obrigatórios da avaliação. Foi executada com Newman 6.2.3, o runner CLI de coleções Postman, contra a API local usando um SQLite temporário:
+
+```text
+Requests: 22
+Scripts de teste: 22
+Asserções: 22
+Falhas: 0
+```
+
+O banco usado nessa execução foi removido ao final; `biblioteca.db` não foi alterado. Para anexar capturas visuais da interface Postman ou Thunder Client, importe a coleção, configure `adminRegistrationKey` e execute-a contra a API local.
